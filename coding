@@ -1,0 +1,214 @@
+import java.util.Scanner;
+
+public class SistemPenjualanBensin {
+
+    static Scanner input = new Scanner(System.in);
+
+    // Data bensin
+    static String namaBensin = "Pertalite";
+    static double hargaPerLiter = 10000;
+    static double stokBensin = 100;
+
+    // Data penjualan
+    static double totalPenjualan = 0;
+    static double totalLiterTerjual = 0;
+    static int jumlahTransaksi = 0;
+
+    public static void main(String[] args) {
+
+        int pilihan;
+
+        do {
+            System.out.println("\n================================");
+            System.out.println(" SISTEM PENJUALAN BENSIN ECERAN");
+            System.out.println("================================");
+            System.out.println("1. Informasi Bensin");
+            System.out.println("2. Penjualan Berdasarkan Liter");
+            System.out.println("3. Penjualan Berdasarkan Uang");
+            System.out.println("4. Tambah Stok Bensin");
+            System.out.println("5. Laporan Penjualan");
+            System.out.println("0. Keluar");
+            System.out.println("================================");
+
+            System.out.print("Masukkan pilihan: ");
+            pilihan = bacaInt();
+
+            switch (pilihan) {
+
+                case 1:
+                    informasiBensin();
+                    break;
+
+                case 2:
+                    jualBensinLiter();
+                    break;
+
+                case 3:
+                    jualBensinUang();
+                    break;
+
+                case 4:
+                    tambahStok();
+                    break;
+
+                case 5:
+                    laporanPenjualan();
+                    break;
+
+                case 0:
+                    System.out.println("Terima kasih.");
+                    System.out.println("Program selesai.");
+                    break;
+
+                default:
+                    System.out.println("Pilihan tidak tersedia.");
+            }
+
+        } while (pilihan != 0);
+
+        input.close();
+    }
+
+    // Menampilkan informasi bensin
+    static void informasiBensin() {
+
+        System.out.println("\n======= INFORMASI BENSIN =======");
+        System.out.println("Jenis bensin : " + namaBensin);
+        System.out.printf("Harga/liter  : Rp%.0f%n",
+                hargaPerLiter);
+        System.out.printf("Stok bensin  : %.2f liter%n",
+                stokBensin);
+        System.out.println("================================");
+    }
+
+    // Penjualan berdasarkan jumlah liter
+    static void jualBensinLiter() {
+
+        informasiBensin();
+
+        System.out.print("\nMasukkan jumlah liter: ");
+        double liter = bacaPositif();
+
+        if (liter > stokBensin) {
+            System.out.println("Stok bensin tidak mencukupi.");
+            return;
+        }
+
+        double total = liter * hargaPerLiter;
+
+        System.out.printf("Total harga: Rp%.0f%n", total);
+
+        prosesPembayaran(liter, total);
+    }
+
+    // Penjualan berdasarkan nominal uang
+    static void jualBensinUang() {
+
+        informasiBensin();
+
+        System.out.print("\nMasukkan nominal pembelian: Rp");
+        double uang = bacaPositif();
+
+        double liter = uang / hargaPerLiter;
+
+        if (liter > stokBensin) {
+            System.out.println("Stok bensin tidak mencukupi.");
+            return;
+        }
+
+        System.out.printf("Bensin yang diperoleh: %.2f liter%n",
+                liter);
+
+        prosesPembayaran(liter, uang);
+    }
+
+    // Proses pembayaran dan pencatatan transaksi
+    static void prosesPembayaran(double liter, double total) {
+
+        System.out.print("Uang pembayaran: Rp");
+        double bayar = bacaPositif();
+
+        if (bayar < total) {
+            System.out.println("Uang pembayaran kurang.");
+            return;
+        }
+
+        double kembalian = bayar - total;
+
+        // Mengurangi stok bensin
+        stokBensin -= liter;
+
+        // Mencatat penjualan
+        totalPenjualan += total;
+        totalLiterTerjual += liter;
+        jumlahTransaksi++;
+
+        System.out.println("\n======= STRUK PENJUALAN =======");
+        System.out.println("Jenis bensin : " + namaBensin);
+        System.out.printf("Jumlah liter : %.2f liter%n", liter);
+        System.out.printf("Total harga  : Rp%.0f%n", total);
+        System.out.printf("Uang bayar   : Rp%.0f%n", bayar);
+        System.out.printf("Kembalian    : Rp%.0f%n", kembalian);
+        System.out.println("================================");
+        System.out.println("Penjualan berhasil!");
+    }
+
+    // Menambah stok bensin
+    static void tambahStok() {
+
+        System.out.print("\nMasukkan stok tambahan (liter): ");
+        double tambahan = bacaPositif();
+
+        stokBensin += tambahan;
+
+        System.out.printf("Stok berhasil ditambahkan.%n");
+        System.out.printf("Stok sekarang: %.2f liter%n",
+                stokBensin);
+    }
+
+    // Laporan penjualan
+    static void laporanPenjualan() {
+
+        System.out.println("\n======= LAPORAN PENJUALAN =======");
+        System.out.println("Jumlah transaksi : " + jumlahTransaksi);
+        System.out.printf("Liter terjual   : %.2f liter%n",
+                totalLiterTerjual);
+        System.out.printf("Total penjualan : Rp%.0f%n",
+                totalPenjualan);
+        System.out.printf("Sisa stok       : %.2f liter%n",
+                stokBensin);
+        System.out.println("=================================");
+    }
+
+    // Membaca input angka bulat
+    static int bacaInt() {
+
+        while (true) {
+            try {
+                return Integer.parseInt(input.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.print("Masukkan angka yang valid: ");
+            }
+        }
+    }
+
+    // Membaca angka positif
+    static double bacaPositif() {
+
+        while (true) {
+            try {
+                double angka = Double.parseDouble(
+                        input.nextLine().replace(",", "."));
+
+                if (angka > 0) {
+                    return angka;
+                }
+
+                System.out.print("Masukkan angka lebih dari 0: ");
+
+            } catch (NumberFormatException e) {
+                System.out.print("Masukkan angka yang valid: ");
+            }
+        }
+    }
+}
